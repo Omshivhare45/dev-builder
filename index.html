@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00f5a0">
+<title>DevGrind OS — BTech Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b0f;--bg2:#0d1117;--bg3:#161b22;--bg4:#1c2430;--border:#1e2838;--border2:#2d3748;--accent:#00f5a0;--accent2:#00d4ff;--accent3:#ff6b35;--accent4:#ffd93d;--purple:#b47fff;--pink:#ff6eac;--text:#e6edf3;--text2:#8b949e;--text3:#4d5868;--danger:#ff4757;--radius:14px;--radius-sm:8px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,245,160,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,160,.018) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0;}
+nav{position:sticky;top:0;z-index:200;background:rgba(7,11,15,.95);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);padding:0 16px;height:58px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.nav-logo{font-family:'Space Mono',monospace;font-size:.95rem;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.nav-logo-box{width:28px;height:28px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;color:#000;font-size:13px;}
+.nav-tabs{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;}
+.nav-tabs::-webkit-scrollbar{display:none;}
+.nav-tab{padding:6px 12px;border-radius:var(--radius-sm);font-size:.76rem;font-weight:700;cursor:pointer;border:none;background:transparent;color:var(--text2);transition:all .2s;white-space:nowrap;}
+.nav-tab:hover{color:var(--text);background:var(--bg3);}
+.nav-tab.active{background:var(--bg3);color:var(--accent);border:1px solid var(--border2);}
+.nav-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.date-chip{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--text3);}
+@media(max-width:560px){.date-chip{display:none;}}
+.checkin-btn{background:var(--accent);color:#000;border:none;padding:7px 14px;border-radius:var(--radius-sm);font-family:'Syne',sans-serif;font-weight:800;font-size:.76rem;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.checkin-btn:hover{opacity:.85;transform:translateY(-1px);}
+.checkin-btn.done{background:var(--bg3);color:var(--accent);border:1.5px solid var(--accent);}
+.app{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:18px 14px;display:flex;flex-direction:column;gap:18px;}
+.page{display:none;}
+.page.active{display:flex;flex-direction:column;gap:18px;}
+.quote-banner{background:linear-gradient(120deg,rgba(0,245,160,.07),rgba(0,212,255,.04));border:1px solid rgba(0,245,160,.18);border-radius:var(--radius);padding:16px 20px;display:flex;align-items:center;gap:12px;}
+.quote-icon{font-size:1.6rem;flex-shrink:0;}
+.quote-text{font-size:.9rem;font-weight:600;color:var(--accent);line-height:1.5;}
+.quote-author{font-size:.7rem;color:var(--text2);margin-top:3px;font-family:'Space Mono',monospace;}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:11px;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s;}
+.stat-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--ca,var(--accent));}
+.stat-label{font-size:.62rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-family:'Space Mono',monospace;}
+.stat-value{font-size:1.9rem;font-weight:800;color:var(--ca,var(--accent));margin:5px 0 3px;line-height:1;}
+.stat-sub{font-size:.7rem;color:var(--text2);}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.card-header{padding:13px 17px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.card-title{font-size:.86rem;font-weight:700;display:flex;align-items:center;gap:7px;}
+.card-body{padding:16px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media(max-width:640px){.two-col{grid-template-columns:1fr;}}
+.slabel{font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:2px;font-family:'Space Mono',monospace;margin-bottom:9px;display:flex;align-items:center;gap:8px;}
+.slabel::after{content:'';flex:1;height:1px;background:var(--border);}
+.task-list{display:flex;flex-direction:column;gap:5px;}
+.task-item{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);transition:all .2s;cursor:pointer;}
+.task-item:hover{border-color:var(--border2);}
+.task-item.done{opacity:.48;background:var(--bg);}
+.task-item.done .task-text{text-decoration:line-through;color:var(--text3);}
+.task-check{width:16px;height:16px;border:1.5px solid var(--border2);border-radius:4px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:9px;transition:all .2s;background:var(--bg4);}
+.task-item.done .task-check{background:var(--accent);border-color:var(--accent);color:#000;}
+.task-info{flex:1;min-width:0;}
+.task-text{font-size:.81rem;font-weight:500;line-height:1.4;}
+.task-tag{display:inline-block;font-size:.6rem;padding:1px 6px;border-radius:99px;margin-top:3px;font-family:'Space Mono',monospace;}
+.tag-dsa{background:rgba(255,107,53,.15);color:var(--accent3);}
+.tag-web{background:rgba(0,212,255,.12);color:var(--accent2);}
+.tag-backend{background:rgba(255,217,61,.12);color:var(--accent4);}
+.tag-habit{background:rgba(0,245,160,.1);color:var(--accent);}
+.tag-project{background:rgba(180,127,255,.12);color:var(--purple);}
+.task-del{opacity:0;background:none;border:none;color:var(--danger);cursor:pointer;font-size:12px;padding:0 3px;transition:opacity .2s;flex-shrink:0;margin-top:1px;}
+.task-item:hover .task-del{opacity:1;}
+.add-row{display:flex;gap:7px;margin-top:12px;}
+.add-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 11px;color:var(--text);font-family:'Syne',sans-serif;font-size:.81rem;outline:none;transition:border-color .2s;min-width:0;}
+.add-input:focus{border-color:var(--accent);}
+.add-input::placeholder{color:var(--text3);}
+.tag-sel{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px 8px;color:var(--text);font-family:'Syne',sans-serif;font-size:.77rem;outline:none;cursor:pointer;max-width:90px;}
+.tag-sel:focus{border-color:var(--accent);}
+.add-btn{background:var(--accent);color:#000;border:none;padding:8px 13px;border-radius:var(--radius-sm);font-family:'Syne',sans-serif;font-weight:800;font-size:.79rem;cursor:pointer;transition:opacity .2s;white-space:nowrap;}
+.add-btn:hover{opacity:.85;}
+.goal-list{display:flex;flex-direction:column;gap:6px;}
+.goal-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);transition:all .2s;cursor:pointer;}
+.goal-item:hover{border-color:var(--border2);}
+.goal-item.done{opacity:.48;background:var(--bg);}
+.goal-item.done .goal-text{text-decoration:line-through;color:var(--text3);}
+.goal-check{width:19px;height:19px;border:1.5px solid var(--border2);border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .2s;background:var(--bg4);}
+.goal-item.done .goal-check{background:var(--accent);border-color:var(--accent);color:#000;}
+.goal-icon{font-size:1.05rem;flex-shrink:0;}
+.goal-text{font-size:.83rem;font-weight:600;flex:1;line-height:1.35;}
+.goal-badge{font-size:.6rem;padding:2px 7px;border-radius:99px;font-family:'Space Mono',monospace;white-space:nowrap;flex-shrink:0;}
+.gbadge-week{background:rgba(0,212,255,.1);color:var(--accent2);}
+.gbadge-month{background:rgba(255,107,53,.1);color:var(--accent3);}
+.gbadge-long{background:rgba(180,127,255,.12);color:var(--purple);}
+.gbadge-intern{background:rgba(255,217,61,.12);color:var(--accent4);}
+.gbadge-project{background:rgba(0,245,160,.1);color:var(--accent);}
+.goal-del{opacity:0;background:none;border:none;color:var(--danger);cursor:pointer;font-size:11px;padding:0 3px;transition:opacity .2s;flex-shrink:0;}
+.goal-item:hover .goal-del{opacity:1;}
+.prog-group{display:flex;flex-direction:column;gap:13px;}
+.prog-item{cursor:pointer;}
+.prog-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.prog-name{font-size:.8rem;font-weight:600;}
+.prog-pct{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--text2);}
+.prog-track{height:7px;background:var(--bg4);border-radius:99px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:99px;transition:width .8s cubic-bezier(.4,0,.2,1);}
+.ring-section{display:flex;align-items:center;gap:18px;padding:16px;}
+.ring-wrap{position:relative;flex-shrink:0;}
+svg.ring{transform:rotate(-90deg);}
+.ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-pct{font-size:1.45rem;font-weight:800;color:var(--accent);line-height:1;}
+.ring-done{font-size:.6rem;color:var(--text2);margin-top:2px;font-family:'Space Mono',monospace;}
+.ring-info{flex:1;}
+.ring-title{font-size:.93rem;font-weight:700;margin-bottom:4px;}
+.ring-sub{font-size:.77rem;color:var(--text2);line-height:1.55;}
+.streak-section{display:flex;align-items:center;gap:14px;padding:16px;background:linear-gradient(135deg,rgba(255,107,53,.07),rgba(255,217,61,.04));border-top:1px solid var(--border);}
+.streak-flame{font-size:2.2rem;flex-shrink:0;}
+.streak-nums{display:flex;gap:18px;}
+.snum{font-size:1.7rem;font-weight:800;line-height:1;}
+.slbl{font-size:.6rem;color:var(--text2);margin-top:2px;font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:.5px;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-hdr{text-align:center;font-size:.6rem;color:var(--text3);font-family:'Space Mono',monospace;padding-bottom:5px;}
+.cal-cell{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.66rem;font-family:'Space Mono',monospace;color:var(--text3);background:var(--bg3);transition:all .2s;}
+.cal-cell.has-data{background:rgba(0,245,160,.14);color:var(--accent);font-weight:700;}
+.cal-cell.today{background:var(--accent);color:#000;font-weight:700;}
+.cal-cell.empty{background:transparent;}
+.wdots{display:flex;gap:4px;}
+.wdot{width:24px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-family:'Space Mono',monospace;background:var(--bg4);color:var(--text3);font-weight:700;transition:all .2s;}
+.wdot.active{background:var(--accent);color:#000;}
+.wdot.today-dot{border:1.5px solid var(--accent);color:var(--accent);}
+/* YT */
+.yt-channel-block{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:0;}
+.yt-ch-header{padding:13px 17px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:11px;}
+.yt-ch-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0;}
+.yt-ch-name{font-size:.93rem;font-weight:800;}
+.yt-ch-sub{font-size:.7rem;color:var(--text2);margin-top:2px;}
+.yt-ch-badge{margin-left:auto;font-size:.63rem;padding:3px 9px;border-radius:99px;font-family:'Space Mono',monospace;font-weight:700;flex-shrink:0;}
+.yt-progress-bar{height:3px;background:var(--bg4);}
+.yt-progress-fill{height:100%;background:var(--accent);transition:width .6s;}
+.yt-pl-item{display:flex;align-items:center;gap:11px;padding:11px 17px;border-bottom:1px solid var(--border);transition:background .2s;}
+.yt-pl-item:last-child{border-bottom:none;}
+.yt-pl-item:hover{background:var(--bg3);}
+.yt-pl-item.done{opacity:.5;}
+.yt-pl-item.done .yt-pl-title{text-decoration:line-through;color:var(--text3);}
+.yt-pl-check{width:18px;height:18px;border:1.5px solid var(--border2);border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .2s;cursor:pointer;background:var(--bg4);}
+.yt-pl-item.done .yt-pl-check{background:var(--accent);border-color:var(--accent);color:#000;}
+.yt-pl-icon{font-size:1.15rem;flex-shrink:0;}
+.yt-pl-info{flex:1;min-width:0;}
+.yt-pl-title{font-size:.83rem;font-weight:600;line-height:1.3;}
+.yt-pl-desc{font-size:.7rem;color:var(--text2);margin-top:2px;line-height:1.4;}
+.yt-pl-tag{display:inline-block;font-size:.58rem;padding:2px 6px;border-radius:99px;font-family:'Space Mono',monospace;margin-top:4px;}
+.yt-btn{display:inline-flex;align-items:center;gap:4px;background:rgba(255,0,0,.1);color:#ff4444;border:1px solid rgba(255,0,0,.2);border-radius:var(--radius-sm);padding:5px 10px;font-size:.7rem;font-weight:700;font-family:'Space Mono',monospace;cursor:pointer;text-decoration:none;transition:all .2s;flex-shrink:0;}
+.yt-btn:hover{background:rgba(255,0,0,.2);border-color:rgba(255,0,0,.4);}
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;}
+.project-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:15px;transition:all .2s;cursor:pointer;position:relative;}
+.project-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.project-card.done{opacity:.55;}
+.project-card.done .proj-title{text-decoration:line-through;}
+.proj-header{display:flex;align-items:flex-start;gap:9px;margin-bottom:9px;}
+.proj-check{width:20px;height:20px;border:1.5px solid var(--border2);border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .2s;background:var(--bg4);}
+.project-card.done .proj-check{background:var(--accent);border-color:var(--accent);color:#000;}
+.proj-info{flex:1;}
+.proj-title{font-size:.86rem;font-weight:700;line-height:1.3;}
+.proj-level{font-size:.6rem;padding:2px 7px;border-radius:99px;font-family:'Space Mono',monospace;display:inline-block;margin-top:3px;}
+.level-beg{background:rgba(0,245,160,.1);color:var(--accent);}
+.level-mid{background:rgba(0,212,255,.1);color:var(--accent2);}
+.level-adv{background:rgba(255,107,53,.1);color:var(--accent3);}
+.proj-desc{font-size:.77rem;color:var(--text2);line-height:1.5;margin-bottom:9px;}
+.proj-stack{display:flex;flex-wrap:wrap;gap:4px;}
+.proj-tech{font-size:.6rem;padding:2px 7px;border-radius:99px;background:var(--bg4);color:var(--text2);font-family:'Space Mono',monospace;}
+.proj-type-label{position:absolute;top:11px;right:11px;font-size:.58rem;padding:2px 7px;border-radius:99px;font-family:'Space Mono',monospace;}
+.type-fe{background:rgba(0,212,255,.08);color:var(--accent2);}
+.type-be{background:rgba(255,217,61,.08);color:var(--accent4);}
+.type-fs{background:rgba(180,127,255,.1);color:var(--purple);}
+.intern-timeline{display:flex;flex-direction:column;position:relative;}
+.intern-timeline::before{content:'';position:absolute;left:16px;top:0;bottom:0;width:2px;background:var(--border);}
+.intern-item{display:flex;gap:14px;padding:0 0 18px 0;position:relative;}
+.intern-item:last-child{padding-bottom:0;}
+.intern-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--border2);background:var(--bg3);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.85rem;position:relative;z-index:1;transition:all .3s;cursor:pointer;}
+.intern-item.done .intern-dot{background:var(--accent);border-color:var(--accent);}
+.intern-content{flex:1;padding-top:4px;}
+.intern-title{font-size:.84rem;font-weight:700;margin-bottom:3px;cursor:pointer;transition:color .2s;}
+.intern-item.done .intern-title{text-decoration:line-through;color:var(--text3);}
+.intern-desc{font-size:.75rem;color:var(--text2);line-height:1.5;}
+.intern-tl{font-size:.62rem;font-family:'Space Mono',monospace;color:var(--text3);margin-top:4px;}
+.badge{font-size:.63rem;padding:2px 8px;border-radius:99px;font-family:'Space Mono',monospace;background:var(--bg4);color:var(--text2);}
+.badge.green{background:rgba(0,245,160,.12);color:var(--accent);}
+.badge.blue{background:rgba(0,212,255,.12);color:var(--accent2);}
+.btn-sm{background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-family:'Space Mono',monospace;font-size:.66rem;padding:4px 9px;border-radius:var(--radius-sm);cursor:pointer;transition:all .2s;}
+.btn-sm:hover{border-color:var(--border2);color:var(--text);}
+.btn-danger:hover{border-color:var(--danger);color:var(--danger);}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(10px);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:24px;max-width:390px;width:100%;transform:translateY(16px);transition:transform .3s;}
+.modal-overlay.open .modal{transform:translateY(0);}
+.modal-title{font-size:1.05rem;font-weight:800;margin-bottom:7px;}
+.modal-sub{font-size:.8rem;color:var(--text2);margin-bottom:18px;line-height:1.55;}
+.modal-actions{display:flex;gap:8px;}
+.btn-primary{flex:1;background:var(--accent);color:#000;border:none;padding:11px;border-radius:var(--radius-sm);font-family:'Syne',sans-serif;font-weight:800;font-size:.86rem;cursor:pointer;transition:opacity .2s;}
+.btn-primary:hover{opacity:.85;}
+.btn-ghost{flex:1;background:var(--bg3);color:var(--text2);border:1px solid var(--border);padding:11px;border-radius:var(--radius-sm);font-family:'Syne',sans-serif;font-weight:600;font-size:.86rem;cursor:pointer;transition:all .2s;}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text);}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 15px;font-size:.8rem;font-weight:600;z-index:600;transform:translateY(80px);opacity:0;transition:all .3s;max-width:270px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-color:var(--accent);color:var(--accent);}
+.toast.warn{border-color:var(--accent4);color:var(--accent4);}
+.toast.info{border-color:var(--accent2);color:var(--accent2);}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+@media(max-width:480px){.stats-row{grid-template-columns:1fr 1fr;}.projects-grid{grid-template-columns:1fr;}.add-row{flex-wrap:wrap;}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo"><div class="nav-logo-box">⚡</div>DevGrind OS</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('dashboard',this)">🏠 Dashboard</button>
+    <button class="nav-tab" onclick="showPage('goals',this)">🎯 Goals</button>
+    <button class="nav-tab" onclick="showPage('tutorials',this)">📺 Tutorials</button>
+    <button class="nav-tab" onclick="showPage('projects',this)">🛠️ Projects</button>
+    <button class="nav-tab" onclick="showPage('internship',this)">💼 Internship</button>
+  </div>
+  <div class="nav-right">
+    <div class="date-chip" id="hdrDate"></div>
+    <button class="checkin-btn" id="checkinBtn" onclick="openCheckin()">Check-In</button>
+  </div>
+</nav>
+<div class="app">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="quote-banner"><div class="quote-icon">💬</div><div><div class="quote-text" id="quoteText"></div><div class="quote-author" id="quoteAuthor"></div></div></div>
+  <div class="stats-row">
+    <div class="stat-card" style="--ca:var(--accent)"><div class="stat-label">Current Streak</div><div class="stat-value" id="s1">0</div><div class="stat-sub">days 🔥</div></div>
+    <div class="stat-card" style="--ca:var(--accent3)"><div class="stat-label">Best Streak</div><div class="stat-value" id="s2">0</div><div class="stat-sub">🏆 record</div></div>
+    <div class="stat-card" style="--ca:var(--accent2)"><div class="stat-label">Today</div><div class="stat-value" id="s3">0%</div><div class="stat-sub" id="s3sub">0/0 tasks</div></div>
+    <div class="stat-card" style="--ca:var(--accent4)"><div class="stat-label">Check-Ins</div><div class="stat-value" id="s4">0</div><div class="stat-sub">total days</div></div>
+    <div class="stat-card" style="--ca:var(--purple)"><div class="stat-label">Goals Done</div><div class="stat-value" id="s5">0%</div><div class="stat-sub" id="s5sub">0 completed</div></div>
+    <div class="stat-card" style="--ca:var(--pink)"><div class="stat-label">Projects</div><div class="stat-value" id="s6">0</div><div class="stat-sub">completed</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-header"><div class="card-title">🎯 Daily Completion</div><button class="btn-sm btn-danger" onclick="openReset()">Reset Day</button></div>
+      <div class="ring-section">
+        <div class="ring-wrap">
+          <svg class="ring" width="100" height="100" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="var(--bg4)" stroke-width="8"/>
+            <circle id="ringCircle" cx="50" cy="50" r="42" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" style="transition:stroke-dashoffset .8s cubic-bezier(.4,0,.2,1)"/>
+          </svg>
+          <div class="ring-text"><div class="ring-pct" id="ringPct">0%</div><div class="ring-done" id="ringDone">0/0</div></div>
+        </div>
+        <div class="ring-info"><div class="ring-title" id="ringTitle">Let's begin! 💪</div><div class="ring-sub" id="ringSub">Complete your daily tasks to track progress here.</div></div>
+      </div>
+      <div class="streak-section">
+        <div class="streak-flame">🔥</div>
+        <div class="streak-nums">
+          <div><div class="snum" id="stk1" style="color:var(--accent3)">0</div><div class="slbl">Current</div></div>
+          <div><div class="snum" id="stk2" style="color:var(--accent4)">0</div><div class="slbl">Best</div></div>
+          <div><div class="snum" id="stk3" style="color:var(--accent2)">0</div><div class="slbl">Total</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">📅 This Week</div><div class="wdots" id="wdots"></div></div>
+      <div class="card-body"><div class="slabel">Roadmap Progress</div><div class="prog-group" id="progBars"></div></div>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-header"><div class="card-title">📋 Daily Tasks</div><span class="badge green" id="taskBadge">0 done</span></div>
+      <div class="card-body">
+        <div class="task-list" id="taskList"></div>
+        <div class="add-row">
+          <input class="add-input" id="newTask" placeholder="Add custom task…" onkeydown="if(event.key==='Enter')addTask()">
+          <select class="tag-sel" id="newTaskTag"><option value="dsa">DSA</option><option value="web">Web</option><option value="backend">Backend</option><option value="habit">Habit</option><option value="project">Project</option></select>
+          <button class="add-btn" onclick="addTask()">+ Add</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">📆 Calendar</div><span style="font-family:'Space Mono',monospace;font-size:.73rem;color:var(--text2)" id="calLabel"></span></div>
+      <div class="card-body"><div class="cal-grid" id="calGrid"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- GOALS -->
+<div class="page" id="page-goals">
+  <div class="two-col">
+    <div class="card">
+      <div class="card-header"><div class="card-title">⚡ Daily Goals</div><span class="badge" id="dgBadge">0/0</span></div>
+      <div class="card-body">
+        <div class="slabel">Mark today's goals</div>
+        <div class="goal-list" id="dailyGoalList"></div>
+        <div class="add-row"><input class="add-input" id="newDG" placeholder="New daily goal…" onkeydown="if(event.key==='Enter')addGoal('daily')"><button class="add-btn" onclick="addGoal('daily')">+ Add</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">📅 Weekly Goals</div><span class="badge" id="wgBadge">0/0</span></div>
+      <div class="card-body">
+        <div class="slabel">This week's targets</div>
+        <div class="goal-list" id="weeklyGoalList"></div>
+        <div class="add-row"><input class="add-input" id="newWG" placeholder="New weekly goal…" onkeydown="if(event.key==='Enter')addGoal('weekly')"><button class="add-btn" onclick="addGoal('weekly')">+ Add</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">🚀 Long-Term Goals</div><span class="badge" id="ltBadge">0/0</span></div>
+    <div class="card-body">
+      <div class="slabel">Semester / Year targets — mark when achieved</div>
+      <div class="goal-list" id="longGoalList"></div>
+      <div class="add-row">
+        <input class="add-input" id="newLG" placeholder="New long-term goal…" onkeydown="if(event.key==='Enter')addGoal('long')">
+        <select class="tag-sel" id="newLGBadge"><option value="gbadge-month">Month</option><option value="gbadge-long">Long-Term</option><option value="gbadge-intern">Internship</option><option value="gbadge-project">Project</option></select>
+        <button class="add-btn" onclick="addGoal('long')">+ Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TUTORIALS -->
+<div class="page" id="page-tutorials">
+  <div style="display:flex;flex-direction:column;gap:14px;" id="ytSection"></div>
+</div>
+
+<!-- PROJECTS -->
+<div class="page" id="page-projects">
+  <div class="card"><div class="card-header"><div class="card-title">🏗️ Frontend Projects</div><span class="badge blue" id="feProjBadge">0/0</span></div><div class="card-body"><div class="projects-grid" id="feProjects"></div></div></div>
+  <div class="card"><div class="card-header"><div class="card-title">⚙️ Backend Projects</div><span class="badge" style="background:rgba(255,217,61,.1);color:var(--accent4)" id="beProjBadge">0/0</span></div><div class="card-body"><div class="projects-grid" id="beProjects"></div></div></div>
+  <div class="card"><div class="card-header"><div class="card-title">🚀 Full Stack Projects</div><span class="badge" style="background:rgba(180,127,255,.1);color:var(--purple)" id="fsProjBadge">0/0</span></div><div class="card-body"><div class="projects-grid" id="fsProjects"></div></div></div>
+</div>
+
+<!-- INTERNSHIP -->
+<div class="page" id="page-internship">
+  <div class="two-col">
+    <div class="stat-card" style="--ca:var(--accent)"><div class="stat-label">Readiness</div><div class="stat-value" id="internPct">0%</div><div class="stat-sub">internship ready</div></div>
+    <div class="stat-card" style="--ca:var(--accent4)"><div class="stat-label">Milestones</div><div class="stat-value" id="internDone">0</div><div class="stat-sub" id="internTotal">of 0 done</div></div>
+  </div>
+  <div class="card"><div class="card-header"><div class="card-title">🗺️ Internship Roadmap — Click to Mark Done</div><span class="badge green" id="internBadge">0%</span></div><div class="card-body"><div class="intern-timeline" id="internTimeline"></div></div></div>
+  <div class="card"><div class="card-header"><div class="card-title">📝 Application Tracker</div><button class="add-btn" onclick="addApplication()" style="font-size:.73rem;padding:6px 12px">+ Log Application</button></div><div class="card-body"><div class="task-list" id="appList"></div></div></div>
+</div>
+
+</div><!-- /app -->
+
+<div class="modal-overlay" id="modalCheckin">
+  <div class="modal"><div class="modal-title">🌙 Daily Check-In</div><div class="modal-sub">Log today as an active day. Make sure you've done at least 30–60 minutes of meaningful work. This maintains your streak.</div><div class="modal-actions"><button class="btn-primary" onclick="confirmCheckin()">✓ I worked today</button><button class="btn-ghost" onclick="closeModal('modalCheckin')">Cancel</button></div></div>
+</div>
+<div class="modal-overlay" id="modalReset">
+  <div class="modal"><div class="modal-title">⚠️ Reset Today's Tasks?</div><div class="modal-sub">All checked tasks will be unchecked. Streak and history unaffected.</div><div class="modal-actions"><button class="btn-primary" style="background:var(--danger)" onclick="resetDay()">Reset</button><button class="btn-ghost" onclick="closeModal('modalReset')">Cancel</button></div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const QUOTES=[
+  {t:"Discipline is choosing between what you want now and what you want most.",a:"— Abraham Lincoln"},
+  {t:"You don't rise to the level of your goals. You fall to the level of your systems.",a:"— James Clear"},
+  {t:"Stop waiting for motivation. Motivation is a mood. Discipline is a decision.",a:"— Brutal Truth"},
+  {t:"Every hour on Instagram is an hour another student solves DSA problems.",a:"— Your Future Self"},
+  {t:"Consistency beats talent when talent isn't consistent.",a:"— Herschel Walker"},
+  {t:"The grind is not glamorous. That's why most won't do it. That's your advantage.",a:"— DevGrind OS"},
+  {t:"A year from now you'll wish you started today.",a:"— Karen Lamb"},
+  {t:"Code. Fail. Learn. Repeat. That's how 10x developers are built.",a:"— Striver's Philosophy"},
+  {t:"Your GitHub contributions graph is your real resume.",a:"— Every Hiring Manager"},
+  {t:"Pain is temporary. A strong resume is forever.",a:"— DevGrind OS"},
+  {t:"Hard choices, easy life. Easy choices, hard life.",a:"— Jerzy Gregorek"},
+  {t:"Average students hope for placement. Disciplined students engineer it.",a:"— DevGrind OS"},
+  {t:"An hour of DSA today buys you 10 years of career options.",a:"— DevGrind OS"},
+  {t:"First, solve the problem. Then, write the code.",a:"— John Johnson"},
+  {t:"You are what you repeatedly do. Excellence is a habit.",a:"— Aristotle"},
+  {t:"Your phone is a tool or a trap. You decide every morning.",a:"— DevGrind OS"},
+  {t:"Small daily improvements are the key to staggering long-term results.",a:"— Patrick Bet-David"},
+  {t:"Build things. Break things. Fix things. That's the loop.",a:"— DevGrind OS"},
+  {t:"The secret of getting ahead is getting started.",a:"— Mark Twain"},
+  {t:"Don't compare your progress to others. Compare today's you to yesterday's.",a:"— Naval Ravikant"},
+];
+
+const DEFAULT_TASKS=[
+  {id:'t1',text:'15-min morning revision before college',tag:'habit',fixed:true},
+  {id:'t2',text:'Solve DSA Problem #1 (Easy/Medium on LeetCode)',tag:'dsa',fixed:true},
+  {id:'t3',text:'Solve DSA Problem #2 (push yourself)',tag:'dsa',fixed:true},
+  {id:'t4',text:'Web Dev / Backend learning (≥1 hr)',tag:'web',fixed:true},
+  {id:'t5',text:'Write backend code (Node / Express practice)',tag:'backend',fixed:true},
+  {id:'t6',text:'Contribute to current project (1+ commit)',tag:'project',fixed:true},
+  {id:'t7',text:'Push code to GitHub',tag:'habit',fixed:true},
+  {id:'t8',text:'Review DSA notes before sleep',tag:'dsa',fixed:true},
+  {id:'t9',text:'No social media scrolling after 11 PM',tag:'habit',fixed:true},
+  {id:'t10',text:'Update tracker & plan tomorrow',tag:'habit',fixed:true},
+];
+
+const DEFAULT_DAILY_GOALS=[
+  {id:'dg1',text:'Solve 2+ LeetCode problems today',icon:'⚔️',badge:'gbadge-week'},
+  {id:'dg2',text:'Watch 1 Striver / Sheriyans tutorial',icon:'📺',badge:'gbadge-week'},
+  {id:'dg3',text:'Code for minimum 2 hours',icon:'⏱️',badge:'gbadge-week'},
+  {id:'dg4',text:'No doom scrolling during study hours',icon:'📵',badge:'gbadge-week'},
+  {id:'dg5',text:'Push at least 1 commit to GitHub',icon:'💻',badge:'gbadge-week'},
+];
+
+const DEFAULT_WEEKLY_GOALS=[
+  {id:'wg1',text:'Solve 15+ DSA problems this week',icon:'🏆',badge:'gbadge-week'},
+  {id:'wg2',text:'Complete 3 tutorial videos (Web / Backend)',icon:'📺',badge:'gbadge-week'},
+  {id:'wg3',text:'Participate in 1 LeetCode weekly contest',icon:'🥊',badge:'gbadge-week'},
+  {id:'wg4',text:'Build or improve a project feature',icon:'🛠️',badge:'gbadge-week'},
+  {id:'wg5',text:'Write weekly review every Sunday night',icon:'📓',badge:'gbadge-week'},
+];
+
+const DEFAULT_LONG_GOALS=[
+  {id:'lg1',text:'Solve 150+ DSA problems (Month 3)',icon:'🧩',badge:'gbadge-month'},
+  {id:'lg2',text:'Complete Striver A2Z Sheet Phase 1',icon:'📋',badge:'gbadge-month'},
+  {id:'lg3',text:'Complete Sheriyans Backend Full Course',icon:'⚙️',badge:'gbadge-month'},
+  {id:'lg4',text:'Build & deploy 1 Full Stack Project',icon:'🚀',badge:'gbadge-project'},
+  {id:'lg5',text:'Reach 1000+ rating on Codeforces / 4★ CodeChef',icon:'⭐',badge:'gbadge-long'},
+  {id:'lg6',text:'Apply to 10+ internships on Internshala / LinkedIn',icon:'💼',badge:'gbadge-intern'},
+  {id:'lg7',text:'Crack at least 1 internship',icon:'🎯',badge:'gbadge-intern'},
+  {id:'lg8',text:'Solve 400+ DSA problems for placements',icon:'💪',badge:'gbadge-long'},
+  {id:'lg9',text:'Build 3 full-stack portfolio projects',icon:'🏗️',badge:'gbadge-project'},
+  {id:'lg10',text:'Contribute to open-source (GSSoC / SSOC)',icon:'🌍',badge:'gbadge-long'},
+  {id:'lg11',text:'Complete Namaste JavaScript series',icon:'🍛',badge:'gbadge-long'},
+  {id:'lg12',text:'Have professional LinkedIn profile + resume live',icon:'📄',badge:'gbadge-intern'},
+];
+
+const PROGRESS_TRACKS=[
+  {id:'dsa',label:'DSA Problems Solved',color:'var(--accent3)',target:150,unit:'problems'},
+  {id:'webdev',label:'Web Dev Modules Done',color:'var(--accent2)',target:30,unit:'modules'},
+  {id:'backend',label:'Backend Modules Done',color:'var(--accent4)',target:25,unit:'modules'},
+  {id:'projects',label:'Projects Completed',color:'var(--purple)',target:7,unit:'projects'},
+  {id:'tutorials',label:'Tutorial Videos Watched',color:'var(--pink)',target:80,unit:'videos'},
+];
+
+const YT_CHANNELS=[
+  {
+    id:'striver',name:'Striver (take U forward)',
+    sub:'DSA + Competitive Programming in C++ • #1 for placements',
+    icon:'🔥',badge:'DSA MASTER',badgeStyle:'background:rgba(255,107,53,.12);color:var(--accent3)',
+    playlists:[
+      {id:'sv1',icon:'📊',title:'A2Z DSA Full Course — Striver',desc:'Complete DSA from arrays to graphs. Best for cracking SDE interviews. Follow every video.',url:'https://www.youtube.com/playlist?list=PLgUwDviBIf0oF6QL8m22w1hIDC1vJ_BHz',tag:'DSA',tc:'tag-dsa'},
+      {id:'sv2',icon:'🎯',title:'SDE Sheet — Top 191 Interview Problems',desc:'Must-do 191 curated problems. Pair with A2Z for complete preparation.',url:'https://www.youtube.com/playlist?list=PLgUwDviBIf0p4ozDR_kJJkONnb1wdx2Ma',tag:'INTERVIEW',tc:'tag-dsa'},
+      {id:'sv3',icon:'🔮',title:'Dynamic Programming Playlist — Striver',desc:'DP from zero to hero. Every pattern you need: Fibonacci, Knapsack, LCS, LIS, Partition DP.',url:'https://www.youtube.com/playlist?list=PLgUwDviBIf0qUlt5H_kiKYaNSqJ81PMMY',tag:'DP',tc:'tag-dsa'},
+      {id:'sv4',icon:'🕸️',title:'Graph Series — Striver',desc:'BFS, DFS, cycle detection, shortest path, Dijkstra, Bellman-Ford, MST, Topological Sort.',url:'https://www.youtube.com/playlist?list=PLgUwDviBIf0oE3gA41TKO2H5bHpPd7fzn',tag:'GRAPHS',tc:'tag-dsa'},
+      {id:'sv5',icon:'🌳',title:'Binary Trees + BST — Striver',desc:'Tree traversals, height, diameter, LCA, Morris traversal, BST operations.',url:'https://www.youtube.com/playlist?list=PLgUwDviBIf0q8Hkd7bK2Bpryj2xVJk8Sk',tag:'TREES',tc:'tag-dsa'},
+      {id:'sv6',icon:'🔁',title:'Recursion & Backtracking — Striver',desc:'Master all recursion patterns before tackling DP. N-Queens, Sudoku, subsets, permutations.',url:'https://www.youtube.com/playlist?list=PLgUwDviBIf0rGlzIn_7rsaR2FQ5e6ZOL9',tag:'RECURSION',tc:'tag-dsa'},
+      {id:'sv7',icon:'🔍',title:'Binary Search — Striver',desc:'Every BS pattern: rotated array, search range, min in rotated, peak element, BS on answer.',url:'https://www.youtube.com/playlist?list=PLgUwDviBIf0pMFMWuuvDNF1d8Q8IeQs0B',tag:'SEARCH',tc:'tag-dsa'},
+    ]
+  },
+  {
+    id:'babbar',name:'Love Babbar',
+    sub:'450 DSA Sheet • C++ • Interview Cracker',
+    icon:'⚔️',badge:'450 DSA',badgeStyle:'background:rgba(255,217,61,.1);color:var(--accent4)',
+    playlists:[
+      {id:'bb1',icon:'⚡',title:'C++ Full Course — Love Babbar',desc:'Learn C++ from scratch. OOPs, STL, templates. Perfect foundation before DSA.',url:'https://www.youtube.com/playlist?list=PLDzeHZWIZsTryvtXdMr6rPh4IDexB5NIA',tag:'C++',tc:'tag-dsa'},
+      {id:'bb2',icon:'🔥',title:'450 DSA Cracker — Love Babbar',desc:'The legendary 450-question DSA sheet. Use with Striver A2Z to cover all patterns.',url:'https://www.youtube.com/playlist?list=PLDzeHZWIZsTqouRKDYMJAEDL-CkRbFEgS',tag:'450 DSA',tc:'tag-dsa'},
+      {id:'bb3',icon:'📚',title:'Data Structures & Algorithms — Love Babbar',desc:'Theory-heavy explanations. Watch when Striver is unclear. Arrays, LL, Trees, Graphs.',url:'https://www.youtube.com/playlist?list=PLDzeHZWIZsTo87y1ytEAqp7wYlEP3nner',tag:'DSA THEORY',tc:'tag-dsa'},
+    ]
+  },
+  {
+    id:'sheriyans',name:'Sheriyans Coding School',
+    sub:'Backend Dev • Node.js • Express • MongoDB • Full Stack',
+    icon:'🌐',badge:'BACKEND',badgeStyle:'background:rgba(0,212,255,.1);color:var(--accent2)',
+    playlists:[
+      {id:'sh1',icon:'🟢',title:'Node.js Complete Course — Sheriyans',desc:'Modules, fs, path, http, events, streams. Solid Node foundation before Express.',url:'https://www.youtube.com/playlist?list=PLbtI3_MArDOkXRLxdMt1NOMtCS-84ibHH',tag:'NODE.JS',tc:'tag-backend'},
+      {id:'sh2',icon:'🚂',title:'Express.js — REST API Development',desc:'Routes, middleware, error handling, MVC pattern. Build your first REST API.',url:'https://www.youtube.com/playlist?list=PLbtI3_MArDOkXRLxdMt1NOMtCS-84ibHH',tag:'EXPRESS',tc:'tag-backend'},
+      {id:'sh3',icon:'🍃',title:'MongoDB + Mongoose — Sheriyans',desc:'NoSQL, schemas, models, CRUD, aggregation, population. Everything for backend projects.',url:'https://www.youtube.com/playlist?list=PLbtI3_MArDOkXRLxdMt1NOMtCS-84ibHH',tag:'MONGODB',tc:'tag-backend'},
+      {id:'sh4',icon:'🔐',title:'Authentication — JWT + Bcrypt (Sheriyans)',desc:'Register / login flow, JWT signing & verification, bcrypt hashing, protected routes.',url:'https://www.youtube.com/playlist?list=PLbtI3_MArDOkXRLxdMt1NOMtCS-84ibHH',tag:'AUTH',tc:'tag-backend'},
+      {id:'sh5',icon:'🌐',title:'Full Stack Project — Sheriyans Coding School',desc:'End-to-end: React + Node + MongoDB + JWT. The complete real-world project.',url:'https://www.youtube.com/playlist?list=PLbtI3_MArDOkXRLxdMt1NOMtCS-84ibHH',tag:'FULL STACK',tc:'tag-project'},
+      {id:'sh6',icon:'☁️',title:'Deployment — Render + Vercel + Atlas',desc:'Deploy backend on Render, frontend on Vercel, DB on MongoDB Atlas. Go live.',url:'https://www.youtube.com/playlist?list=PLbtI3_MArDOkXRLxdMt1NOMtCS-84ibHH',tag:'DEPLOY',tc:'tag-habit'},
+    ]
+  },
+  {
+    id:'bonus',name:'Bonus Must-Watch Resources',
+    sub:'Web Dev • React • JavaScript Deep Dive • Git • System Design',
+    icon:'💎',badge:'EXTRA',badgeStyle:'background:rgba(180,127,255,.1);color:var(--purple)',
+    playlists:[
+      {id:'bn1',icon:'🍛',title:'Namaste JavaScript — Akshay Saini',desc:'Deep dive into closures, hoisting, event loop, promises, async/await. A must-watch for every JS developer.',url:'https://www.youtube.com/playlist?list=PLlasXeu85E9cQ32gLCvAvr9vNaUccPVNP',tag:'JS DEEP DIVE',tc:'tag-web'},
+      {id:'bn2',icon:'⚛️',title:'React with Projects — Chai aur Code',desc:'Build real apps with React. Covers hooks, router, context, API integration, performance.',url:'https://www.youtube.com/playlist?list=PLu71SKxNbfoDqgPchmvIsL4hTnJIrtige',tag:'REACT',tc:'tag-web'},
+      {id:'bn3',icon:'🎨',title:'HTML & CSS Full Course — Sheriyans',desc:'Semantic HTML5, Flexbox, Grid, animations, responsive design. Foundations done right.',url:'https://www.youtube.com/playlist?list=PLbtI3_MArDOk7J-8hjXLMCFEH9EJLMtH8',tag:'HTML/CSS',tc:'tag-web'},
+      {id:'bn4',icon:'🐙',title:'Git & GitHub Full Course — Apna College',desc:'Commits, branches, merge, rebase, pull requests, open source contribution. Daily must-use.',url:'https://www.youtube.com/results?search_query=git+github+full+course+apna+college',tag:'GIT',tc:'tag-habit'},
+      {id:'bn5',icon:'🏗️',title:'System Design Basics — Gaurav Sen',desc:'Intro to system design — horizontal/vertical scaling, load balancers, caching, databases.',url:'https://www.youtube.com/playlist?list=PLMCXHnjXnTnvo6alSjVkgxV-VH6EPyvoX',tag:'SYS DESIGN',tc:'tag-project'},
+    ]
+  }
+];
+
+const FE_PROJECTS=[
+  {id:'fe1',title:'Static Portfolio Page',desc:'Personal site with about, skills, and contact. Your first GitHub project.',stack:['HTML','CSS'],level:'beg'},
+  {id:'fe2',title:'Responsive Landing Page',desc:'Product landing page with animations, flexbox, mobile responsive.',stack:['HTML','CSS','Animations'],level:'beg'},
+  {id:'fe3',title:'Todo App with LocalStorage',desc:'Add, delete, complete tasks. Data saved in localStorage. Classic DOM practice.',stack:['JavaScript','DOM','LocalStorage'],level:'beg'},
+  {id:'fe4',title:'Quiz App with Timer',desc:'MCQ quiz with score tracker and countdown timer.',stack:['JavaScript','DOM','CSS'],level:'beg'},
+  {id:'fe5',title:'Weather App (API)',desc:'Live weather with OpenWeather API. City search, icons, 5-day forecast.',stack:['Fetch API','JSON','CSS'],level:'mid'},
+  {id:'fe6',title:'GitHub Profile Finder',desc:'Search any GitHub username, show profile stats, repos, followers.',stack:['React','GitHub API','Axios'],level:'mid'},
+  {id:'fe7',title:'Movie Search App',desc:'Search movies using OMDB / TMDb API. Filter by genre, show ratings.',stack:['React','REST API','CSS Modules'],level:'mid'},
+  {id:'fe8',title:'Expense Tracker',desc:'Add income/expense, show balance, filter by category using Context API.',stack:['React','Context API','Recharts'],level:'mid'},
+  {id:'fe9',title:'E-commerce Product Page',desc:'Product listing, cart, filters, smooth animations. Internship-ready.',stack:['React','React Router','Tailwind CSS'],level:'adv'},
+];
+
+const BE_PROJECTS=[
+  {id:'be1',title:'First REST API',desc:'Basic CRUD routes with Express. Returns JSON for users/items. No DB needed.',stack:['Node.js','Express.js'],level:'beg'},
+  {id:'be2',title:'CRUD API with MongoDB',desc:'Connect Express to MongoDB Atlas. Full CRUD for books/users with Mongoose.',stack:['Express','MongoDB','Mongoose'],level:'beg'},
+  {id:'be3',title:'User Auth API (JWT)',desc:'Register and login with JWT tokens and bcrypt password hashing.',stack:['Express','JWT','Bcrypt','MongoDB'],level:'mid'},
+  {id:'be4',title:'Blog API',desc:'Full CRUD blog with categories, pagination, auth middleware, image upload.',stack:['Express','MongoDB','Multer','Cloudinary'],level:'mid'},
+  {id:'be5',title:'File Upload API',desc:'Upload images, store in Cloudinary, return URLs. Used in most real apps.',stack:['Multer','Cloudinary','Express'],level:'mid'},
+];
+
+const FS_PROJECTS=[
+  {id:'fs1',title:'Task Manager App',desc:'Full stack todo: React frontend + Node/Express backend + MongoDB + JWT auth. Best first full stack project.',stack:['React','Node.js','Express','MongoDB','JWT'],level:'mid'},
+  {id:'fs2',title:'Blog Platform',desc:'Create/read/update/delete posts. Markdown editor, auth, admin panel, comments.',stack:['React','Node.js','MongoDB','Cloudinary'],level:'mid'},
+  {id:'fs3',title:'Real-Time Chat App',desc:'One-to-one + group chat with Socket.io. Auth, online status, message history.',stack:['React','Socket.io','Node.js','MongoDB'],level:'adv'},
+  {id:'fs4',title:'Job Board Platform',desc:'Post jobs, apply, company dashboard, candidate profiles. Real-world complexity.',stack:['React','Express','MongoDB','JWT','Tailwind'],level:'adv'},
+];
+
+const INTERN_MILESTONES=[
+  {id:'im1',title:'Set up GitHub — start committing daily',desc:'Professional photo, pinned repos, bio with tech stack. Push code every single day.',timeline:'Week 1',icon:'🐙'},
+  {id:'im2',title:'Deploy a portfolio / personal site',desc:'Build with HTML+CSS or React. Add live link to every application you send.',timeline:'Week 1–2',icon:'🌐'},
+  {id:'im3',title:'Solve first 30 DSA problems (LeetCode)',desc:'Arrays, strings, basic hashing. This is your proof-of-work for screening rounds.',timeline:'Month 1',icon:'⚔️'},
+  {id:'im4',title:'Build first backend API (Express + MongoDB)',desc:'User auth with JWT, CRUD endpoints. This alone puts you ahead of 70% of applicants.',timeline:'Month 1–2',icon:'⚙️'},
+  {id:'im5',title:'Solve 100+ DSA problems (Medium level)',desc:'Two pointer, sliding window, binary search patterns. Medium problems separate you from crowd.',timeline:'Month 2',icon:'💪'},
+  {id:'im6',title:'Build & deploy first full stack project',desc:'React + Node + MongoDB. Live link on Vercel + Render. Add to resume and LinkedIn.',timeline:'Month 2–3',icon:'🚀'},
+  {id:'im7',title:'Create ATS-friendly resume',desc:'Skills, projects with links, education, GitHub. Use Overleaf or Resume.io. Keep it 1 page.',timeline:'Month 3',icon:'📄'},
+  {id:'im8',title:'Optimize LinkedIn profile',desc:'Headline with tech stack, featured projects with screenshots, skills section filled.',timeline:'Month 3',icon:'💼'},
+  {id:'im9',title:'Start applying — Internshala, LinkedIn, AngelList',desc:'Apply to 3–5 per day. Cold email startups directly. Do not wait to feel "ready".',timeline:'Month 3–4',icon:'📤'},
+  {id:'im10',title:'Join GSSoC / SSOC open-source program',desc:'Real contributions to real codebases. Massive resume boost + networking.',timeline:'Month 4',icon:'🌍'},
+  {id:'im11',title:'Mock interviews on Pramp / interviewing.io',desc:'Practice explaining your thought process aloud. Most rejections are communication failures.',timeline:'Month 4–5',icon:'🎤'},
+  {id:'im12',title:'Crack first internship',desc:'Paid or unpaid — real experience sets you apart from every other student. Keep applying.',timeline:'Month 5–6',icon:'🎯'},
+];
+
+// ═══ STORAGE ═══
+const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):d;}catch{return d;}};
+const ss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+const weekKey=()=>{const d=new Date();const j=new Date(d.getFullYear(),0,1);return`${d.getFullYear()}-W${Math.ceil(((d-j)/86400000+j.getDay()+1)/7)}`;};
+
+let ST={
+  checkedDays:ls('checkedDays',[]),taskStates:ls('ts_'+today(),{}),customTasks:ls('ct_'+today(),[]),
+  streak:ls('streak',0),bestStreak:ls('bestStreak',0),lastCheckin:ls('lastCheckin',null),
+  progress:ls('progress',{dsa:0,webdev:0,backend:0,projects:0,tutorials:0}),
+  dailyGoals:ls('dailyGoals',DEFAULT_DAILY_GOALS),dailyGoalStates:ls('dgs_'+today(),{}),
+  weeklyGoals:ls('weeklyGoals',DEFAULT_WEEKLY_GOALS),weeklyGoalStates:ls('wgs_'+weekKey(),{}),
+  longGoals:ls('longGoals',DEFAULT_LONG_GOALS),longGoalDone:ls('longGoalDone',{}),
+  ytStates:ls('ytStates',{}),projectDone:ls('projectDone',{}),internDone:ls('internDone',{}),
+  applications:ls('applications',[]),
+};
+
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  renderAll();
+}
+
+function renderAll(){
+  renderQuote();renderDate();renderWeekDots();renderTasks();renderStats();
+  renderProgress();renderCalendar();renderRing();renderDailyGoals();
+  renderWeeklyGoals();renderLongGoals();renderYT();renderProjects();renderInternship();updateCheckinBtn();
+}
+
+function renderQuote(){const d=new Date();const q=QUOTES[(d.getDate()+d.getMonth()*31)%QUOTES.length];setText('quoteText',q.t);setText('quoteAuthor',q.a);}
+
+function renderDate(){const d=new Date();const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];setText('hdrDate',`${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()} ${d.getFullYear()}`);}
+
+function renderWeekDots(){
+  const el=document.getElementById('wdots');if(!el)return;
+  const L=['S','M','T','W','T','F','S'];const now=new Date();const dow=now.getDay();el.innerHTML='';
+  for(let i=0;i<7;i++){const d2=new Date(now);d2.setDate(now.getDate()-dow+i);const ds=fmt(d2);const div=document.createElement('div');div.className='wdot'+(ST.checkedDays.includes(ds)?' active':'')+(i===dow?' today-dot':'');div.textContent=L[i];el.appendChild(div);}
+}
+function fmt(d){return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+
+function allTasks(){return[...DEFAULT_TASKS,...ST.customTasks];}
+function renderTasks(){
+  const c=document.getElementById('taskList');if(!c)return;c.innerHTML='';
+  allTasks().forEach(t=>{
+    const done=!!ST.taskStates[t.id];const el=document.createElement('div');el.className='task-item'+(done?' done':'');
+    el.onclick=(e)=>{if(!e.target.classList.contains('task-del'))toggleTask(t.id);};
+    const tc={'dsa':'tag-dsa','web':'tag-web','backend':'tag-backend','habit':'tag-habit','project':'tag-project'}[t.tag]||'tag-habit';
+    el.innerHTML=`<div class="task-check">${done?'✓':''}</div><div class="task-info"><div class="task-text">${esc(t.text)}</div><span class="task-tag ${tc}">${t.tag.toUpperCase()}</span></div>${t.fixed?'':'<button class="task-del" onclick="delTask(\''+t.id+'\')">✕</button>'}`;
+    c.appendChild(el);
+  });
+  const tasks=allTasks();const done=tasks.filter(t=>ST.taskStates[t.id]).length;const el=document.getElementById('taskBadge');if(el)el.textContent=`${done} done`;
+}
+function toggleTask(id){ST.taskStates[id]=!ST.taskStates[id];ss('ts_'+today(),ST.taskStates);renderTasks();renderRing();renderStats();}
+function delTask(id){ST.customTasks=ST.customTasks.filter(t=>t.id!==id);delete ST.taskStates[id];ss('ct_'+today(),ST.customTasks);ss('ts_'+today(),ST.taskStates);renderTasks();renderRing();renderStats();}
+function addTask(){const i=document.getElementById('newTask');const tag=document.getElementById('newTaskTag').value;const txt=i.value.trim();if(!txt)return;const id='ct_'+Date.now();ST.customTasks.push({id,text:txt,tag,fixed:false});ss('ct_'+today(),ST.customTasks);i.value='';renderTasks();renderRing();renderStats();showToast('Task added ✓','success');}
+
+function renderRing(){
+  const tasks=allTasks();const total=tasks.length;const done=tasks.filter(t=>ST.taskStates[t.id]).length;const pct=total>0?Math.round((done/total)*100):0;
+  const circ=263.9;document.getElementById('ringCircle').style.strokeDashoffset=circ-(circ*pct/100);
+  document.getElementById('ringCircle').style.stroke=pct>=100?'var(--accent)':pct>=50?'var(--accent2)':'var(--accent3)';
+  setText('ringPct',pct+'%');setText('ringDone',`${done}/${total}`);
+  const titles=[{p:100,t:'Perfect day! 🏆'},{p:75,t:'Almost there! 🔥'},{p:50,t:'Halfway! ⚡'},{p:25,t:'Building momentum 🚀'},{p:0,t:"Let's begin! 💪"}];
+  const subs=[{p:100,t:'Everything done. This is discipline.'},{p:75,t:'Finish strong!'},{p:50,t:"Don't stop now."},{p:25,t:'Good start!'},{p:0,t:'Open your editor. Start small.'}];
+  for(const x of titles)if(pct>=x.p){setText('ringTitle',x.t);break;}
+  for(const x of subs)if(pct>=x.p){setText('ringSub',x.t);break;}
+}
+
+function renderStats(){
+  const tasks=allTasks();const done=tasks.filter(t=>ST.taskStates[t.id]).length;const pct=tasks.length>0?Math.round((done/tasks.length)*100):0;
+  setText('s1',ST.streak);setText('s2',ST.bestStreak);setText('s3',pct+'%');setText('s3sub',`${done}/${tasks.length} tasks`);setText('s4',ST.checkedDays.length);
+  const allGoals=[...ST.dailyGoals,...ST.weeklyGoals,...ST.longGoals];
+  const gd=ST.dailyGoals.filter(g=>ST.dailyGoalStates[g.id]).length+ST.weeklyGoals.filter(g=>ST.weeklyGoalStates[g.id]).length+ST.longGoals.filter(g=>ST.longGoalDone[g.id]).length;
+  setText('s5',allGoals.length>0?Math.round((gd/allGoals.length)*100)+'%':'0%');setText('s5sub',`${gd} completed`);
+  const pd=Object.values(ST.projectDone).filter(Boolean).length;setText('s6',pd);
+  setText('stk1',ST.streak);setText('stk2',ST.bestStreak);setText('stk3',ST.checkedDays.length);
+}
+
+function renderProgress(){
+  const c=document.getElementById('progBars');if(!c)return;c.innerHTML='';
+  PROGRESS_TRACKS.forEach(tr=>{const val=ST.progress[tr.id]||0;const pct=Math.min(100,Math.round((val/tr.target)*100));const el=document.createElement('div');el.className='prog-item';el.title=`Click to update ${tr.label}`;el.innerHTML=`<div class="prog-meta"><span class="prog-name">${tr.label}</span><span class="prog-pct">${val}/${tr.target} <span style="color:${tr.color}">${pct}%</span></span></div><div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${tr.color}"></div></div>`;el.onclick=()=>updateProg(tr);c.appendChild(el);});
+}
+function updateProg(tr){const v=prompt(`Update "${tr.label}"\nCurrent: ${ST.progress[tr.id]||0} / ${tr.target}\nEnter new value:`,ST.progress[tr.id]||0);if(v===null)return;const n=parseInt(v);if(isNaN(n)||n<0){showToast('Invalid number','warn');return;}ST.progress[tr.id]=Math.min(n,tr.target*3);ss('progress',ST.progress);renderProgress();renderStats();showToast(`Updated! 📈`,'success');}
+
+function renderCalendar(){
+  const c=document.getElementById('calGrid');if(!c)return;const now=new Date();const y=now.getFullYear(),m=now.getMonth(),td=now.getDate();const months=['January','February','March','April','May','June','July','August','September','October','November','December'];setText('calLabel',`${months[m]} ${y}`);const fd=new Date(y,m,1).getDay();const dim=new Date(y,m+1,0).getDate();c.innerHTML='';
+  ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(d=>{const el=document.createElement('div');el.className='cal-hdr';el.textContent=d;c.appendChild(el);});
+  for(let i=0;i<fd;i++){const el=document.createElement('div');el.className='cal-cell empty';c.appendChild(el);}
+  for(let d=1;d<=dim;d++){const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const el=document.createElement('div');el.className='cal-cell';el.textContent=d;if(ST.checkedDays.includes(ds))el.classList.add('has-data');if(d===td)el.classList.add('today');c.appendChild(el);}
+}
+
+// GOALS
+function renderGoalList(cid,goals,stateObj,bid,toggleFn,delFn,badgeLabel){
+  const c=document.getElementById(cid);if(!c)return;c.innerHTML='';
+  const done=goals.filter(g=>stateObj[g.id]).length;const badge=document.getElementById(bid);if(badge)badge.textContent=`${done}/${goals.length}`;
+  goals.forEach(g=>{
+    const isDone=!!stateObj[g.id];const el=document.createElement('div');el.className='goal-item'+(isDone?' done':'');
+    el.onclick=(e)=>{if(!e.target.classList.contains('goal-del'))toggleFn(g.id);};
+    const bls={'gbadge-week':'Week','gbadge-month':'Month','gbadge-long':'Long-Term','gbadge-intern':'Internship','gbadge-project':'Project'};
+    el.innerHTML=`<div class="goal-check">${isDone?'✓':''}</div><div class="goal-icon">${g.icon||'🎯'}</div><div class="goal-text">${esc(g.text)}</div><span class="goal-badge ${g.badge||'gbadge-week'}">${bls[g.badge||'gbadge-week']}</span><button class="goal-del" onclick="${delFn}('${g.id}')">✕</button>`;
+    c.appendChild(el);
+  });
+}
+function renderDailyGoals(){renderGoalList('dailyGoalList',ST.dailyGoals,ST.dailyGoalStates,'dgBadge',toggleDG,'delDG');}
+function renderWeeklyGoals(){renderGoalList('weeklyGoalList',ST.weeklyGoals,ST.weeklyGoalStates,'wgBadge',toggleWG,'delWG');}
+function renderLongGoals(){renderGoalList('longGoalList',ST.longGoals,ST.longGoalDone,'ltBadge',toggleLG,'delLG');}
+function toggleDG(id){ST.dailyGoalStates[id]=!ST.dailyGoalStates[id];ss('dgs_'+today(),ST.dailyGoalStates);renderDailyGoals();renderStats();}
+function toggleWG(id){ST.weeklyGoalStates[id]=!ST.weeklyGoalStates[id];ss('wgs_'+weekKey(),ST.weeklyGoalStates);renderWeeklyGoals();renderStats();}
+function toggleLG(id){ST.longGoalDone[id]=!ST.longGoalDone[id];ss('longGoalDone',ST.longGoalDone);renderLongGoals();renderStats();if(ST.longGoalDone[id])showToast('Long-term goal achieved! 🏆','success');}
+function delDG(id){ST.dailyGoals=ST.dailyGoals.filter(g=>g.id!==id);ss('dailyGoals',ST.dailyGoals);renderDailyGoals();}
+function delWG(id){ST.weeklyGoals=ST.weeklyGoals.filter(g=>g.id!==id);ss('weeklyGoals',ST.weeklyGoals);renderWeeklyGoals();}
+function delLG(id){ST.longGoals=ST.longGoals.filter(g=>g.id!==id);ss('longGoals',ST.longGoals);renderLongGoals();}
+function addGoal(type){
+  const ids={daily:'newDG',weekly:'newWG',long:'newLG'};const inp=document.getElementById(ids[type]);const txt=inp.value.trim();if(!txt)return;
+  const id=type+'_'+Date.now();const bsel=document.getElementById('newLGBadge');const badge=type==='long'?(bsel?bsel.value:'gbadge-long'):'gbadge-week';
+  const icons={daily:'⚡',weekly:'📅',long:'🚀'};const goal={id,text:txt,icon:icons[type],badge};
+  if(type==='daily'){ST.dailyGoals.push(goal);ss('dailyGoals',ST.dailyGoals);renderDailyGoals();}
+  else if(type==='weekly'){ST.weeklyGoals.push(goal);ss('weeklyGoals',ST.weeklyGoals);renderWeeklyGoals();}
+  else{ST.longGoals.push(goal);ss('longGoals',ST.longGoals);renderLongGoals();}
+  inp.value='';showToast('Goal added!','success');
+}
+
+// YT
+function renderYT(){
+  const sec=document.getElementById('ytSection');if(!sec)return;sec.innerHTML='';
+  YT_CHANNELS.forEach(ch=>{
+    const done=ch.playlists.filter(p=>ST.ytStates[p.id]).length;const pct=Math.round((done/ch.playlists.length)*100);
+    const block=document.createElement('div');block.className='yt-channel-block';
+    block.innerHTML=`<div class="yt-ch-header"><div class="yt-ch-icon" style="background:${ch.badgeStyle.split(';')[0].replace('background:','')};">${ch.icon}</div><div><div class="yt-ch-name">${ch.name}</div><div class="yt-ch-sub">${ch.sub} &nbsp;|&nbsp; ${done}/${ch.playlists.length} completed</div></div><span class="yt-ch-badge" style="${ch.badgeStyle}">${ch.badge}</span></div><div class="yt-progress-bar"><div class="yt-progress-fill" style="width:${pct}%"></div></div>`;
+    ch.playlists.forEach(pl=>{
+      const isDone=!!ST.ytStates[pl.id];const item=document.createElement('div');item.className='yt-pl-item'+(isDone?' done':'');
+      item.innerHTML=`<div class="yt-pl-check" onclick="toggleYT('${pl.id}')">${isDone?'✓':''}</div><div class="yt-pl-icon">${pl.icon}</div><div class="yt-pl-info"><div class="yt-pl-title">${esc(pl.title)}</div><div class="yt-pl-desc">${esc(pl.desc)}</div><span class="yt-pl-tag ${pl.tc}">${pl.tag}</span></div><a class="yt-btn" href="${pl.url}" target="_blank" rel="noopener">▶ Watch</a>`;
+      block.appendChild(item);
+    });
+    sec.appendChild(block);
+  });
+}
+function toggleYT(id){ST.ytStates[id]=!ST.ytStates[id];ss('ytStates',ST.ytStates);renderYT();renderStats();if(ST.ytStates[id])showToast('Tutorial marked complete! 📺','success');}
+
+// PROJECTS
+function renderProjects(){
+  renderProjGrp('feProjects','feProjBadge',FE_PROJECTS,'type-fe','Frontend');
+  renderProjGrp('beProjects','beProjBadge',BE_PROJECTS,'type-be','Backend');
+  renderProjGrp('fsProjects','fsProjBadge',FS_PROJECTS,'type-fs','Full Stack');
+}
+function renderProjGrp(lid,bid,projs,typeClass,typeLbl){
+  const c=document.getElementById(lid);if(!c)return;c.innerHTML='';const done=projs.filter(p=>ST.projectDone[p.id]).length;const b=document.getElementById(bid);if(b)b.textContent=`${done}/${projs.length}`;
+  projs.forEach(p=>{
+    const isDone=!!ST.projectDone[p.id];const lc={'beg':'level-beg','mid':'level-mid','adv':'level-adv'}[p.level];const ll={'beg':'Beginner','mid':'Intermediate','adv':'Advanced'}[p.level];
+    const el=document.createElement('div');el.className='project-card'+(isDone?' done':'');el.onclick=()=>toggleProj(p.id);
+    el.innerHTML=`<span class="proj-type-label ${typeClass}">${typeLbl}</span><div class="proj-header"><div class="proj-check">${isDone?'✓':''}</div><div class="proj-info"><div class="proj-title">${esc(p.title)}</div><span class="proj-level ${lc}">${ll}</span></div></div><div class="proj-desc">${esc(p.desc)}</div><div class="proj-stack">${p.stack.map(s=>`<span class="proj-tech">${s}</span>`).join('')}</div>`;
+    c.appendChild(el);
+  });
+}
+function toggleProj(id){ST.projectDone[id]=!ST.projectDone[id];ss('projectDone',ST.projectDone);renderProjects();renderStats();if(ST.projectDone[id])showToast('Project marked done! 🚀','success');}
+
+// INTERNSHIP
+function renderInternship(){
+  const done=INTERN_MILESTONES.filter(m=>ST.internDone[m.id]).length;const pct=Math.round((done/INTERN_MILESTONES.length)*100);
+  setText('internPct',pct+'%');setText('internDone',done);setText('internTotal',`of ${INTERN_MILESTONES.length} done`);const b=document.getElementById('internBadge');if(b)b.textContent=pct+'%';
+  const c=document.getElementById('internTimeline');if(!c)return;c.innerHTML='';
+  INTERN_MILESTONES.forEach(m=>{
+    const isDone=!!ST.internDone[m.id];const el=document.createElement('div');el.className='intern-item'+(isDone?' done':'');
+    el.innerHTML=`<div class="intern-dot" onclick="toggleIntern('${m.id}')">${isDone?'✓':m.icon}</div><div class="intern-content"><div class="intern-title" onclick="toggleIntern('${m.id}')">${esc(m.title)}</div><div class="intern-desc">${esc(m.desc)}</div><div class="intern-tl">📅 ${m.timeline}</div></div>`;
+    c.appendChild(el);
+  });
+  renderApps();
+}
+function toggleIntern(id){ST.internDone[id]=!ST.internDone[id];ss('internDone',ST.internDone);renderInternship();if(ST.internDone[id])showToast('Milestone achieved! 💼','success');}
+function addApplication(){
+  const company=prompt('Company name:');if(!company)return;
+  const role=prompt('Role / Position:','SDE Intern')||'SDE Intern';
+  const platform=prompt('Platform:','Internshala')||'Internshala';
+  ST.applications.push({id:'app_'+Date.now(),company,role,platform,date:today()});
+  ss('applications',ST.applications);renderApps();showToast(`Applied to ${company}! 📤`,'info');
+}
+function renderApps(){
+  const c=document.getElementById('appList');if(!c)return;c.innerHTML='';
+  if(!ST.applications.length){c.innerHTML='<div style="color:var(--text3);font-size:.78rem;text-align:center;padding:20px;font-family:\'Space Mono\',monospace">No applications logged yet. Start applying!</div>';return;}
+  [...ST.applications].reverse().forEach(app=>{const el=document.createElement('div');el.className='task-item';el.style.cursor='default';el.innerHTML=`<div style="font-size:1rem">🏢</div><div class="task-info"><div class="task-text"><strong>${esc(app.company)}</strong> — ${esc(app.role)}</div><span class="task-tag tag-backend">${esc(app.platform)}</span><span class="task-tag tag-habit" style="margin-left:4px">${app.date}</span></div><button class="task-del" onclick="delApp('${app.id}')" style="opacity:.7">✕</button>`;c.appendChild(el);});
+}
+function delApp(id){ST.applications=ST.applications.filter(a=>a.id!==id);ss('applications',ST.applications);renderApps();}
+
+// CHECK-IN
+function updateCheckinBtn(){const btn=document.getElementById('checkinBtn');if(!btn)return;const t=today();if(ST.checkedDays.includes(t)){btn.textContent='✓ Checked In';btn.classList.add('done');}else{btn.textContent='Check-In';btn.classList.remove('done');}}
+function openCheckin(){if(ST.checkedDays.includes(today())){showToast('Already checked in today! 💪','success');return;}document.getElementById('modalCheckin').classList.add('open');}
+function confirmCheckin(){
+  const t=today();closeModal('modalCheckin');if(ST.checkedDays.includes(t))return;
+  ST.checkedDays.push(t);ss('checkedDays',ST.checkedDays);
+  const prev=new Date();prev.setDate(prev.getDate()-1);const ps=fmt(prev);
+  ST.streak=ST.lastCheckin===ps?ST.streak+1:1;if(ST.streak>ST.bestStreak)ST.bestStreak=ST.streak;
+  ST.lastCheckin=t;ss('streak',ST.streak);ss('bestStreak',ST.bestStreak);ss('lastCheckin',ST.lastCheckin);
+  renderAll();showToast(`🔥 Streak: ${ST.streak} days!`,'success');
+}
+
+function openReset(){document.getElementById('modalReset').classList.add('open');}
+function resetDay(){ST.taskStates={};ss('ts_'+today(),ST.taskStates);closeModal('modalReset');renderTasks();renderRing();renderStats();showToast('Tasks reset. Fresh start! ✨','warn');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');}));
+
+let tt;
+function showToast(msg,type='success'){const el=document.getElementById('toast');el.textContent=msg;el.className='toast '+type;clearTimeout(tt);setTimeout(()=>el.classList.add('show'),10);tt=setTimeout(()=>el.classList.remove('show'),3000);}
+function setText(id,v){const el=document.getElementById(id);if(el)el.textContent=v;}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+renderAll();
+setInterval(()=>{renderDate();renderWeekDots();},60000);
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js');
+}
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+</script>
+</body>
+</html>
